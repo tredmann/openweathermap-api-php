@@ -11,8 +11,8 @@ conventions; they are already applied consistently across `src/` and `tests/`.
 - PSR-4 autoload: `OpenWeatherMap\` → `src/`.
 - DTOs live in `src/Data` (namespace `OpenWeatherMap\Data`). Enums live in
   `src/Enums` (namespace `OpenWeatherMap\Enums`).
-- HTTP layer uses **Saloon 4** (dependency present; the connector/request
-  classes are not built yet — see "Not yet built").
+- HTTP layer uses **Saloon 4**: the `OpenWeatherMapConnector` plus per-endpoint
+  request classes in `src/Http/Requests` (forecast, current weather, geocoding).
 
 ## Quality tools — all must stay green
 
