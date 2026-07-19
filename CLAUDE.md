@@ -66,8 +66,9 @@ groundLevel: (int) $data['grnd_level'],  // property `groundLevel` ← JSON key 
 Fields OpenWeatherMap omits under some conditions are nullable with a `null`
 default and an `isset()` guard in the factory; core fields are required.
 
-- **Nullable:** `rain`, `wind.gust`, `main.sea_level`, `main.grnd_level`,
-  `visibility`, `main.dew_point`, `main.temp_kf`.
+- **Nullable:** `rain`, `snow`, `wind.gust`, `main.sea_level`, `main.grnd_level`,
+  `visibility`, `main.dew_point`, `main.temp_kf`, `sys.type`, `sys.id`,
+  `sys.country` (current weather).
 - Pattern: `gust: isset($data['gust']) ? (float) $data['gust'] : null,` and a
   private helper for nullable object children (see `ForecastItem::rain()`).
 
@@ -77,6 +78,9 @@ default and an `isset()` guard in the factory; core fields are required.
   **UTC**: `new DateTimeImmutable('@' . $unix)->setTimezone(new DateTimeZone('UTC'))`.
 - `sys.pod` becomes the `OpenWeatherMap\Enums\PartOfDay` enum (`from()` —
   intentionally throws on an unexpected value).
+- A rain/snow block's single key (`1h`/`3h`) becomes the
+  `OpenWeatherMap\Enums\AccumulationPeriod` enum (`from()` — throws on an
+  unexpected key), and its value becomes `volume` (mm).
 - `dt_txt` stays a plain `string` (`dateTimeText`).
 - Everything else stays a scalar. No value objects for temperature/wind/etc.
 
@@ -101,7 +105,7 @@ parameter — default Kelvin, metric = °C, imperial = °F for temperatures):
 | `visibility` | metres (max 10000) |
 | `wind.speed`, `wind.gust` | m/s (metric) or mph (imperial) |
 | `wind.degrees` | meteorological wind direction (0–360) |
-| `rain.threeHour` | mm over the last 3 hours |
+| `rain.volume`, `snow.volume` | mm over the accumulation window (`accumulationPeriod`) |
 | `probabilityOfPrecipitation` | 0..1 |
 | `temperatureKf`, `message`, `statusCode` | OpenWeatherMap internal fields |
 
@@ -146,9 +150,7 @@ abbreviations and are unchanged.
 
 ## Not yet built (intended next steps)
 
-- The Saloon connector + forecast request returning `ForecastResponse`.
 - `toArray()` / serialization back to JSON.
-- A `Snow` DTO (structurally mirrors `Rain`, `snow.3h`) for winter responses.
 
 ## Docs
 
