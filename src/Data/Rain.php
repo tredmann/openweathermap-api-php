@@ -8,7 +8,8 @@ final readonly class Rain
 {
     public function __construct(
         public float $threeHour,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data

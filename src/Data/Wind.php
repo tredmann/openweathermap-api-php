@@ -10,7 +10,8 @@ final readonly class Wind
         public float $speed,
         public int $deg,
         public ?float $gust = null,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data

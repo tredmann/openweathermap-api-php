@@ -23,14 +23,15 @@ final readonly class ForecastItem
         public string $dtTxt,
         public ?int $visibility = null,
         public ?Rain $rain = null,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data
      */
     public static function fromArray(array $data): self
     {
-        /** @var array<int, array<string, mixed>> $weatherData */
+        /** @var list<array<string, mixed>> $weatherData */
         $weatherData = $data['weather'];
 
         /** @var array<string, mixed> $main */
@@ -43,10 +44,10 @@ final readonly class ForecastItem
         $sys = $data['sys'];
 
         return new self(
-            dt: (new DateTimeImmutable('@' . (int) $data['dt']))->setTimezone(new DateTimeZone('UTC')),
+            dt: new DateTimeImmutable('@' . (int) $data['dt'])->setTimezone(new DateTimeZone('UTC')),
             main: MainWeather::fromArray($main),
             weather: array_map(
-                static fn (array $w): Weather => Weather::fromArray($w),
+                Weather::fromArray(...),
                 $weatherData,
             ),
             clouds: Clouds::fromArray($clouds),

@@ -8,7 +8,8 @@ final readonly class Clouds
 {
     public function __construct(
         public int $all,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data

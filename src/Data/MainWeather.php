@@ -17,7 +17,8 @@ final readonly class MainWeather
         public ?int $grndLevel = null,
         public ?float $tempKf = null,
         public ?float $dewPoint = null,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data

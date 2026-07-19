@@ -15,14 +15,15 @@ final readonly class ForecastResponse
         public int $cnt,
         public array $list,
         public City $city,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data
      */
     public static function fromArray(array $data): self
     {
-        /** @var array<int, array<string, mixed>> $listData */
+        /** @var list<array<string, mixed>> $listData */
         $listData = $data['list'];
 
         /** @var array<string, mixed> $city */
@@ -33,7 +34,7 @@ final readonly class ForecastResponse
             message: (float) $data['message'],
             cnt: (int) $data['cnt'],
             list: array_map(
-                static fn (array $item): ForecastItem => ForecastItem::fromArray($item),
+                ForecastItem::fromArray(...),
                 $listData,
             ),
             city: City::fromArray($city),

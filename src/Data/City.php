@@ -18,7 +18,8 @@ final readonly class City
         public int $timezone,
         public DateTimeImmutable $sunrise,
         public DateTimeImmutable $sunset,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data
@@ -42,6 +43,6 @@ final readonly class City
 
     private static function timestamp(int $unix): DateTimeImmutable
     {
-        return (new DateTimeImmutable('@' . $unix))->setTimezone(new DateTimeZone('UTC'));
+        return new DateTimeImmutable('@' . $unix)->setTimezone(new DateTimeZone('UTC'));
     }
 }

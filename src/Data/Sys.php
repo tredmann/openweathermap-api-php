@@ -10,7 +10,8 @@ final readonly class Sys
 {
     public function __construct(
         public PartOfDay $pod,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data

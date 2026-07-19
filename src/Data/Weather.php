@@ -11,7 +11,8 @@ final readonly class Weather
         public string $main,
         public string $description,
         public string $icon,
-    ) {}
+    ) {
+    }
 
     /**
      * @param array<string, mixed> $data

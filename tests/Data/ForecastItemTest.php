@@ -11,6 +11,9 @@ use OpenWeatherMap\Data\Weather;
 use OpenWeatherMap\Data\Wind;
 use OpenWeatherMap\Enums\PartOfDay;
 
+/**
+ * @return array<string, mixed>
+ */
 function sampleItem(): array
 {
     return [
@@ -59,7 +62,7 @@ it('hydrates a forecast item with rain', function () {
     $item = ForecastItem::fromArray($data);
 
     expect($item->rain)->toBeInstanceOf(Rain::class)
-        ->and($item->rain->threeHour)->toBe(0.48);
+        ->and($item->rain?->threeHour)->toBe(0.48);
 });
 
 it('hydrates a forecast item with visibility absent', function () {

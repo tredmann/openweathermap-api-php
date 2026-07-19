@@ -28,7 +28,7 @@ it('preserves nullable rain across items', function () {
 
     // Item 9 is the first "light rain" entry with 3h = 0.48.
     expect($response->list[9]->rain)->not->toBeNull()
-        ->and($response->list[9]->rain->threeHour)->toBe(0.48);
+        ->and($response->list[9]->rain?->threeHour)->toBe(0.48);
 });
 
 it('enriches part-of-day and timestamps from the fixture', function () {
