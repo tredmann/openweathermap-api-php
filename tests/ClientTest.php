@@ -79,6 +79,15 @@ it('returns a list of GeoLocation on a successful reverse geocode', function () 
         ->and($matches[0]->latitude)->toBe(51.5098);
 });
 
+it('returns an empty list when the API rejects a reverse geocode', function () {
+    $client = new Client('bad-key');
+    $client->connector->withMockClient(new MockClient([
+        ReverseGeocodingRequest::class => MockResponse::make([], 401),
+    ]));
+
+    expect($client->reverseGeocode(51.5098, -0.1180))->toBe([]);
+});
+
 it('returns a ZipLocation on a successful zip geocode', function () {
     $client = new Client('test-key');
     $client->connector->withMockClient(new MockClient([

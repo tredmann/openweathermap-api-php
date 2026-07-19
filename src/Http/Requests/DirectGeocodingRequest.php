@@ -20,6 +20,7 @@ final class DirectGeocodingRequest extends Request
     protected Method $method = Method::GET;
 
     public function __construct(
+        // Named $place, not $query: a promoted readonly $query collides with Saloon's HasQuery::$query.
         private readonly string $place,
         private readonly ?int $limit = null,
     ) {
