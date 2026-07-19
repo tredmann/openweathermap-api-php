@@ -1,0 +1,159 @@
+# OpenWeatherMap API for PHP
+
+A type-safe, modern PHP 8.5 client for the free [OpenWeatherMap](https://openweathermap.org/) API endpoints, built on [Saloon](https://docs.saloon.dev/). Instead of digging through loosely-typed arrays, you get fully-typed, immutable response objects — with IDE autocompletion and static analysis on every field.
+
+```php
+$client = new OpenWeatherMap\Client($apiKey);
+
+$forecast = $client->forecast(52.4124, 13.2731);
+
+echo $forecast->city->name;                       // "Teltow"
+echo $forecast->list[0]->main->temperature;       // 18.72  (a float, not a string)
+echo $forecast->list[0]->weather[0]->description; // "light rain"
+```
+
+## Available endpoints
+
+The OpenWeatherMap API is large; this library grows to cover its free endpoints one at a time.
+
+| Endpoint | Status |
+|---|---|
+| 5-day / 3-hour forecast | ✅ Implemented |
+| Current weather | 🚧 Planned |
+| Air pollution | 🚧 Planned |
+| Geocoding (direct / reverse) | 🚧 Planned |
+
+## Requirements
+
+- PHP **8.5** or higher
+- [Composer](https://getcomposer.org/)
+- A free OpenWeatherMap API key — [sign up here](https://home.openweathermap.org/users/sign_up) and grab your key from the [API keys](https://home.openweathermap.org/api_keys) page
+
+## Installation
+
+```bash
+composer require tredmann/openweathermap-api-php
+```
+
+> Not published on Packagist yet? Add the repository to your `composer.json`, then require it:
+>
+> ```json
+> {
+>     "repositories": [
+>         { "type": "vcs", "url": "https://github.com/tredmann/openweathermap-api-php" }
+>     ]
+> }
+> ```
+
+## Quick start
+
+```php
+use OpenWeatherMap\Client;
+
+$client = new Client('your-api-key');
+
+// Forecast by latitude / longitude.
+$forecast = $client->forecast(52.4124, 13.2731);
+
+foreach ($forecast->list as $item) {
+    printf(
+        "%s  %5.1f°  %s\n",
+        $item->dateTimeText,               // "2026-07-19 15:00:00"
+        $item->main->temperature,          // float
+        $item->weather[0]->description,    // "clear sky"
+    );
+}
+```
+
+Every property is typed, so your editor autocompletes the whole response tree and PHPStan catches typos before you run anything — no `$data['list'][0]['main']['temp']` guesswork.
+
+## Usage
+
+### Units
+
+Temperatures default to Kelvin. Pass a `Units` case to switch measurement systems:
+
+```php
+use OpenWeatherMap\Enums\Units;
+
+$client->forecast(52.4124, 13.2731, Units::Metric);   // °C, wind in m/s
+$client->forecast(52.4124, 13.2731, Units::Imperial); // °F, wind in mph
+$client->forecast(52.4124, 13.2731, Units::Standard); // Kelvin (the default)
+```
+
+### Language
+
+Weather `description` text can be localised with a `Language` case:
+
+```php
+use OpenWeatherMap\Enums\Language;
+
+$forecast = $client->forecast(52.4124, 13.2731, Units::Metric, Language::German);
+
+echo $forecast->list[0]->weather[0]->description; // "leichter Regen"
+```
+
+`Language` covers every code OpenWeatherMap supports (`Language::English`, `Language::French`, `Language::Spanish`, `Language::ChineseSimplified`, …).
+
+### Limiting the number of entries
+
+The forecast returns 40 three-hour slots (5 days) by default. The fifth argument caps how many are returned:
+
+```php
+$client->forecast(52.4124, 13.2731, Units::Metric, Language::English, count: 8); // next 24 hours
+```
+
+### What you get back
+
+`forecast()` returns a `ForecastResponse`:
+
+- `city` — `City` (name, country, `coordinates`, `sunrise`/`sunset` as `DateTimeImmutable`, …)
+- `list` — a list of `ForecastItem`, one per 3-hour slot, each with:
+  - `dateTime` (`DateTimeImmutable`, UTC) and `dateTimeText` (string)
+  - `main` — `MainWeather` (`temperature`, `feelsLike`, `temperatureMin`, `temperatureMax`, `pressure`, `humidity`, …)
+  - `weather` — a list of `Weather` (`main`, `description`, `icon`, `id`)
+  - `wind` — `Wind` (`speed`, `degrees`, `gust`)
+  - `clouds`, `rain`, `visibility`, `probabilityOfPrecipitation`, `sys`
+
+Unix timestamps are enriched to `DateTimeImmutable` (UTC), and `sys.pod` becomes a `PartOfDay` enum. The full, documented DTO tree lives in [`src/Data`](src/Data) and [`src/Enums`](src/Enums).
+
+## Error handling
+
+The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()` returns `null`:
+
+```php
+$forecast = $client->forecast(52.4124, 13.2731);
+
+if ($forecast === null) {
+    // The call failed — see below to find out why.
+}
+```
+
+To inspect *why* a call failed, send the request through the underlying connector and read the raw Saloon response:
+
+```php
+use OpenWeatherMap\Http\Requests\ForecastRequest;
+
+$response = $client->connector->send(new ForecastRequest(52.4124, 13.2731));
+
+if (! $response->successful()) {
+    echo $response->status();          // 401
+    echo $response->json('message');   // "Invalid API key. ..."
+}
+
+$forecast = $response->dto(); // ForecastResponse on success, null otherwise
+```
+
+## Testing
+
+The library ships with a full quality gate:
+
+```bash
+composer test   # Pest test suite
+composer stan   # PHPStan (level 8)
+composer lint   # Laravel Pint (PSR-12)
+```
+
+## License
+
+Released under the [MIT License](LICENSE). © Tobias Redmann.

@@ -1,5 +1,7 @@
 {
     "name": "tredmann/openweathermap-api-php",
+    "description": "A type-safe, modern PHP 8.5 client for the free OpenWeatherMap API endpoints, built on Saloon.",
+    "license": "MIT",
     "autoload": {
         "psr-4": {
             "OpenWeatherMap\\": "src/"
