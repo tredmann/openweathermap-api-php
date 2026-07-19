@@ -1,0 +1,12 @@
+[
+    {
+        "name": "London",
+        "local_names": {
+            "en": "London"
+        },
+        "lat": 51.5098,
+        "lon": -0.1180,
+        "country": "GB",
+        "state": "England"
+    }
+]
