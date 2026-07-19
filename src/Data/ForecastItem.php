@@ -7,20 +7,34 @@ namespace OpenWeatherMap\Data;
 use DateTimeImmutable;
 use DateTimeZone;
 
+/**
+ * A single forecast entry (one 3-hour time slot) from the 5-day / 3-hour forecast.
+ *
+ * @see https://openweathermap.org/api/forecast5?collection=current_forecast
+ */
 final readonly class ForecastItem
 {
     /**
-     * @param list<Weather> $weather
+     * @param DateTimeImmutable $dateTime                    Forecast time (UTC).
+     * @param MainWeather       $main                        Temperature, pressure and humidity measurements.
+     * @param list<Weather>     $weather                     Weather condition(s) for this time slot.
+     * @param Clouds            $clouds                      Cloud coverage.
+     * @param Wind              $wind                        Wind conditions.
+     * @param float             $probabilityOfPrecipitation  Probability of precipitation, from 0 to 1.
+     * @param Sys               $sys                         System (internal) fields such as part of day.
+     * @param string            $dateTimeText                Forecast time as a UTC text string ("Y-m-d H:i:s").
+     * @param int|null          $visibility                  Average visibility in metres (max 10000), when reported.
+     * @param Rain|null         $rain                        Rain volume, present only when precipitation is forecast.
      */
     public function __construct(
-        public DateTimeImmutable $dt,
+        public DateTimeImmutable $dateTime,
         public MainWeather $main,
         public array $weather,
         public Clouds $clouds,
         public Wind $wind,
-        public float $pop,
+        public float $probabilityOfPrecipitation,
         public Sys $sys,
-        public string $dtTxt,
+        public string $dateTimeText,
         public ?int $visibility = null,
         public ?Rain $rain = null,
     ) {
@@ -44,7 +58,7 @@ final readonly class ForecastItem
         $sys = $data['sys'];
 
         return new self(
-            dt: new DateTimeImmutable('@' . (int) $data['dt'])->setTimezone(new DateTimeZone('UTC')),
+            dateTime: new DateTimeImmutable('@' . (int) $data['dt'])->setTimezone(new DateTimeZone('UTC')),
             main: MainWeather::fromArray($main),
             weather: array_map(
                 Weather::fromArray(...),
@@ -52,9 +66,9 @@ final readonly class ForecastItem
             ),
             clouds: Clouds::fromArray($clouds),
             wind: Wind::fromArray($wind),
-            pop: (float) $data['pop'],
+            probabilityOfPrecipitation: (float) $data['pop'],
             sys: Sys::fromArray($sys),
-            dtTxt: (string) $data['dt_txt'],
+            dateTimeText: (string) $data['dt_txt'],
             visibility: isset($data['visibility']) ? (int) $data['visibility'] : null,
             rain: self::rain($data),
         );
