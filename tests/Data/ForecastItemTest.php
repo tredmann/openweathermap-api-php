@@ -9,6 +9,7 @@ use OpenWeatherMap\Data\Rain;
 use OpenWeatherMap\Data\Sys;
 use OpenWeatherMap\Data\Weather;
 use OpenWeatherMap\Data\Wind;
+use OpenWeatherMap\Enums\AccumulationPeriod;
 use OpenWeatherMap\Enums\PartOfDay;
 
 /**
@@ -62,7 +63,8 @@ it('hydrates a forecast item with rain', function () {
     $item = ForecastItem::fromArray($data);
 
     expect($item->rain)->toBeInstanceOf(Rain::class)
-        ->and($item->rain?->threeHour)->toBe(0.48);
+        ->and($item->rain?->accumulationPeriod)->toBe(AccumulationPeriod::ThreeHour)
+        ->and($item->rain?->volume)->toBe(0.48);
 });
 
 it('hydrates a forecast item with visibility absent', function () {
