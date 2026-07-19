@@ -3,9 +3,11 @@
 declare(strict_types=1);
 
 use OpenWeatherMap\Client;
+use OpenWeatherMap\Data\CurrentWeatherResponse;
 use OpenWeatherMap\Data\ForecastResponse;
 use OpenWeatherMap\Data\GeoLocation;
 use OpenWeatherMap\Data\ZipLocation;
+use OpenWeatherMap\Http\Requests\CurrentWeatherRequest;
 use OpenWeatherMap\Http\Requests\DirectGeocodingRequest;
 use OpenWeatherMap\Http\Requests\ForecastRequest;
 use OpenWeatherMap\Http\Requests\ReverseGeocodingRequest;
@@ -108,4 +110,30 @@ it('returns null when the API rejects a zip geocode', function () {
     ]));
 
     expect($client->geocodeZip('00000,XX'))->toBeNull();
+});
+
+it('returns a hydrated CurrentWeatherResponse on success', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        CurrentWeatherRequest::class => MockResponse::make(loadFixture('current-weather.json'), 200),
+    ]));
+
+    $weather = $client->currentWeather(52.4124, 13.2731);
+
+    if (! $weather instanceof CurrentWeatherResponse) {
+        throw new RuntimeException('Expected a hydrated CurrentWeatherResponse.');
+    }
+
+    expect($weather)->toBeInstanceOf(CurrentWeatherResponse::class)
+        ->and($weather->name)->toBe('Teltow')
+        ->and($weather->main->temperature)->toBe(8.35);
+});
+
+it('returns null when the API rejects a current-weather call', function () {
+    $client = new Client('bad-key');
+    $client->connector->withMockClient(new MockClient([
+        CurrentWeatherRequest::class => MockResponse::make(loadFixture('forecast-401.json'), 401),
+    ]));
+
+    expect($client->currentWeather(52.4124, 13.2731))->toBeNull();
 });

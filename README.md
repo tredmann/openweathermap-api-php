@@ -20,7 +20,7 @@ The OpenWeatherMap API is large; this library grows to cover its free endpoints 
 |---|---|
 | 5-day / 3-hour forecast | ✅ Implemented |
 | Geocoding (direct / reverse / zip) | ✅ Implemented |
-| Current weather | 🚧 Planned |
+| Current weather | ✅ Implemented |
 | Air pollution | 🚧 Planned |
 
 ## Requirements
@@ -117,6 +117,35 @@ $client->forecast(52.4124, 13.2731, Units::Metric, Language::English, count: 8);
 
 Unix timestamps are enriched to `DateTimeImmutable` (UTC), and `sys.pod` becomes a `PartOfDay` enum. The full, documented DTO tree lives in [`src/Data`](src/Data) and [`src/Enums`](src/Enums).
 
+## Current weather
+
+`currentWeather()` fetches the current conditions for a pair of coordinates. It takes the same `Units` and `Language` arguments as `forecast()`:
+
+```php
+$weather = $client->currentWeather(52.4124, 13.2731, Units::Metric);
+
+echo $weather->main->temperature;          // 18.72  (a float)
+echo $weather->weather[0]->description;    // "moderate rain"
+echo $weather->sys->country;               // "DE"
+echo $weather->rain?->volume;              // mm over $weather->rain->accumulationPeriod, or null
+```
+
+Look place names up first with `geocode()` (see below) if you only have a city name rather than coordinates.
+
+### What you get back
+
+`currentWeather()` returns a `CurrentWeatherResponse`:
+
+- `coordinates` — `Coordinates` (`latitude`, `longitude`)
+- `weather` — a list of `Weather` (`main`, `description`, `icon`, `id`)
+- `main` — `MainWeather` (`temperature`, `feelsLike`, `temperatureMin`, `temperatureMax`, `pressure`, `humidity`, …)
+- `wind` — `Wind` (`speed`, `degrees`, `gust`)
+- `clouds`, `visibility`, `rain`, `snow`
+- `sys` — `CurrentSys` (`type`, `id`, `country`, `sunrise`/`sunset` as `DateTimeImmutable`)
+- `dateTime` (`DateTimeImmutable`, UTC), `timezone`, `id`, `name`, `statusCode`, `base`
+
+`rain` and `snow` are `?Rain` / `?Snow`, present only when precipitation is reported — each carries `accumulationPeriod` (an `AccumulationPeriod` enum, `OneHour` or `ThreeHour`) and `volume` (mm).
+
 ## Geocoding
 
 Translate place names ⇄ coordinates with the [Geocoding API](https://openweathermap.org/api/geocoding-api). Three methods cover the three endpoints:
@@ -157,7 +186,7 @@ The query strings follow OpenWeatherMap's format: `geocode()` takes `"city name,
 
 ## Error handling
 
-The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()` returns `null`:
+The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()` and `currentWeather()` return `null`, so guard the result before dereferencing it:
 
 ```php
 $forecast = $client->forecast(52.4124, 13.2731);

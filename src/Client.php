@@ -4,12 +4,14 @@ declare(strict_types=1);
 
 namespace OpenWeatherMap;
 
+use OpenWeatherMap\Data\CurrentWeatherResponse;
 use OpenWeatherMap\Data\ForecastResponse;
 use OpenWeatherMap\Data\GeoLocation;
 use OpenWeatherMap\Data\ZipLocation;
 use OpenWeatherMap\Enums\Language;
 use OpenWeatherMap\Enums\Units;
 use OpenWeatherMap\Http\OpenWeatherMapConnector;
+use OpenWeatherMap\Http\Requests\CurrentWeatherRequest;
 use OpenWeatherMap\Http\Requests\DirectGeocodingRequest;
 use OpenWeatherMap\Http\Requests\ForecastRequest;
 use OpenWeatherMap\Http\Requests\ReverseGeocodingRequest;
@@ -51,6 +53,25 @@ final readonly class Client
             ->dto();
 
         return $dto instanceof ForecastResponse ? $dto : null;
+    }
+
+    /**
+     * Fetch the current weather for a pair of coordinates.
+     *
+     * Returns null on any non-2xx response; use the `$connector` property to
+     * obtain the raw response when the failure reason is needed.
+     */
+    public function currentWeather(
+        float $latitude,
+        float $longitude,
+        ?Units $units = null,
+        ?Language $language = null,
+    ): ?CurrentWeatherResponse {
+        $dto = $this->connector
+            ->send(new CurrentWeatherRequest($latitude, $longitude, $units, $language))
+            ->dto();
+
+        return $dto instanceof CurrentWeatherResponse ? $dto : null;
     }
 
     /**
