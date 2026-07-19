@@ -18,15 +18,15 @@ it('hydrates full main weather', function () {
         'dew_point' => 13.31,
     ]);
 
-    expect($m->temp)->toBe(24.4)
+    expect($m->temperature)->toBe(24.4)
         ->and($m->feelsLike)->toBe(24.2)
-        ->and($m->tempMin)->toBe(24.4)
-        ->and($m->tempMax)->toBe(25.59)
+        ->and($m->temperatureMin)->toBe(24.4)
+        ->and($m->temperatureMax)->toBe(25.59)
         ->and($m->pressure)->toBe(1010)
         ->and($m->seaLevel)->toBe(1010)
-        ->and($m->grndLevel)->toBe(1006)
+        ->and($m->groundLevel)->toBe(1006)
         ->and($m->humidity)->toBe(50)
-        ->and($m->tempKf)->toBe(-1.19)
+        ->and($m->temperatureKf)->toBe(-1.19)
         ->and($m->dewPoint)->toBe(13.31);
 });
 
@@ -41,7 +41,7 @@ it('hydrates main weather with optional fields absent', function () {
     ]);
 
     expect($m->seaLevel)->toBeNull()
-        ->and($m->grndLevel)->toBeNull()
-        ->and($m->tempKf)->toBeNull()
+        ->and($m->groundLevel)->toBeNull()
+        ->and($m->temperatureKf)->toBeNull()
         ->and($m->dewPoint)->toBeNull();
 });

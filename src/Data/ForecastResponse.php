@@ -4,15 +4,24 @@ declare(strict_types=1);
 
 namespace OpenWeatherMap\Data;
 
+/**
+ * The full response of the 5-day / 3-hour forecast endpoint.
+ *
+ * @see https://openweathermap.org/api/forecast5?collection=current_forecast
+ */
 final readonly class ForecastResponse
 {
     /**
-     * @param list<ForecastItem> $list
+     * @param string             $statusCode  Internal response status code (e.g. "200").
+     * @param float              $message     Internal parameter used by OpenWeatherMap.
+     * @param int                $count       Number of forecast entries returned.
+     * @param list<ForecastItem> $list        The forecast entries (3-hour time slots).
+     * @param City               $city        The city the forecast was requested for.
      */
     public function __construct(
-        public string $cod,
+        public string $statusCode,
         public float $message,
-        public int $cnt,
+        public int $count,
         public array $list,
         public City $city,
     ) {
@@ -30,9 +39,9 @@ final readonly class ForecastResponse
         $city = $data['city'];
 
         return new self(
-            cod: (string) $data['cod'],
+            statusCode: (string) $data['cod'],
             message: (float) $data['message'],
-            cnt: (int) $data['cnt'],
+            count: (int) $data['cnt'],
             list: array_map(
                 ForecastItem::fromArray(...),
                 $listData,

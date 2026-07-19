@@ -19,8 +19,8 @@ it('hydrates the city with coordinates and UTC timestamps', function () {
 
     expect($city->id)->toBe(2823567)
         ->and($city->name)->toBe('Teltow')
-        ->and($city->coord)->toBeInstanceOf(Coordinates::class)
-        ->and($city->coord->lat)->toBe(52.4124)
+        ->and($city->coordinates)->toBeInstanceOf(Coordinates::class)
+        ->and($city->coordinates->latitude)->toBe(52.4124)
         ->and($city->country)->toBe('DE')
         ->and($city->population)->toBe(19530)
         ->and($city->timezone)->toBe(7200)

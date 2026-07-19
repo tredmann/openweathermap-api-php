@@ -10,14 +10,14 @@ use OpenWeatherMap\Enums\PartOfDay;
 it('hydrates the full forecast response from the fixture', function () {
     $response = ForecastResponse::fromArray(loadFixture('forecast.json'));
 
-    expect($response->cod)->toBe('200')
+    expect($response->statusCode)->toBe('200')
         ->and($response->message)->toBe(0.0)
-        ->and($response->cnt)->toBe(40)
+        ->and($response->count)->toBe(40)
         ->and($response->list)->toHaveCount(40)
         ->and($response->list[0])->toBeInstanceOf(ForecastItem::class)
         ->and($response->city)->toBeInstanceOf(City::class)
         ->and($response->city->name)->toBe('Teltow')
-        ->and($response->city->coord->lat)->toBe(52.4124);
+        ->and($response->city->coordinates->latitude)->toBe(52.4124);
 });
 
 it('preserves nullable rain across items', function () {
@@ -34,7 +34,7 @@ it('preserves nullable rain across items', function () {
 it('enriches part-of-day and timestamps from the fixture', function () {
     $response = ForecastResponse::fromArray(loadFixture('forecast.json'));
 
-    expect($response->list[0]->sys->pod)->toBe(PartOfDay::Day)
-        ->and($response->list[2]->sys->pod)->toBe(PartOfDay::Night)
-        ->and($response->list[0]->dt->getTimestamp())->toBe(1784386800);
+    expect($response->list[0]->sys->partOfDay)->toBe(PartOfDay::Day)
+        ->and($response->list[2]->sys->partOfDay)->toBe(PartOfDay::Night)
+        ->and($response->list[0]->dateTime->getTimestamp())->toBe(1784386800);
 });

@@ -37,38 +37,38 @@ All DTOs live in `src/Data` (namespace `OpenWeatherMap\Data`) unless noted.
 ### `ForecastResponse`
 | JSON | Property | Type |
 |---|---|---|
-| `cod` | `cod` | `string` |
+| `cod` | `statusCode` | `string` |
 | `message` | `message` | `float` |
-| `cnt` | `cnt` | `int` |
+| `cnt` | `count` | `int` |
 | `list` | `list` | `list<ForecastItem>` |
 | `city` | `city` | `City` |
 
 ### `ForecastItem`
 | JSON | Property | Type |
 |---|---|---|
-| `dt` | `dt` | `DateTimeImmutable` |
+| `dt` | `dateTime` | `DateTimeImmutable` |
 | `main` | `main` | `MainWeather` |
 | `weather` | `weather` | `list<Weather>` |
 | `clouds` | `clouds` | `Clouds` |
 | `wind` | `wind` | `Wind` |
 | `visibility` | `visibility` | `?int` |
-| `pop` | `pop` | `float` |
+| `pop` | `probabilityOfPrecipitation` | `float` |
 | `sys` | `sys` | `Sys` |
-| `dt_txt` | `dtTxt` | `string` |
+| `dt_txt` | `dateTimeText` | `string` |
 | `rain` | `rain` | `?Rain` |
 
 ### `MainWeather`
 | JSON | Property | Type |
 |---|---|---|
-| `temp` | `temp` | `float` |
+| `temp` | `temperature` | `float` |
 | `feels_like` | `feelsLike` | `float` |
-| `temp_min` | `tempMin` | `float` |
-| `temp_max` | `tempMax` | `float` |
+| `temp_min` | `temperatureMin` | `float` |
+| `temp_max` | `temperatureMax` | `float` |
 | `pressure` | `pressure` | `int` |
 | `humidity` | `humidity` | `int` |
 | `sea_level` | `seaLevel` | `?int` |
-| `grnd_level` | `grndLevel` | `?int` |
-| `temp_kf` | `tempKf` | `?float` |
+| `grnd_level` | `groundLevel` | `?int` |
+| `temp_kf` | `temperatureKf` | `?float` |
 | `dew_point` | `dewPoint` | `?float` |
 
 ### `Weather`
@@ -82,13 +82,13 @@ All DTOs live in `src/Data` (namespace `OpenWeatherMap\Data`) unless noted.
 ### `Clouds`
 | JSON | Property | Type |
 |---|---|---|
-| `all` | `all` | `int` |
+| `all` | `cloudiness` | `int` |
 
 ### `Wind`
 | JSON | Property | Type |
 |---|---|---|
 | `speed` | `speed` | `float` |
-| `deg` | `deg` | `int` |
+| `deg` | `degrees` | `int` |
 | `gust` | `gust` | `?float` |
 
 ### `Rain`
@@ -99,14 +99,14 @@ All DTOs live in `src/Data` (namespace `OpenWeatherMap\Data`) unless noted.
 ### `Sys`
 | JSON | Property | Type |
 |---|---|---|
-| `pod` | `pod` | `PartOfDay` |
+| `pod` | `partOfDay` | `PartOfDay` |
 
 ### `City`
 | JSON | Property | Type |
 |---|---|---|
 | `id` | `id` | `int` |
 | `name` | `name` | `string` |
-| `coord` | `coord` | `Coordinates` |
+| `coord` | `coordinates` | `Coordinates` |
 | `country` | `country` | `string` |
 | `population` | `population` | `int` |
 | `timezone` | `timezone` | `int` |
@@ -116,8 +116,8 @@ All DTOs live in `src/Data` (namespace `OpenWeatherMap\Data`) unless noted.
 ### `Coordinates`
 | JSON | Property | Type |
 |---|---|---|
-| `lat` | `lat` | `float` |
-| `lon` | `lon` | `float` |
+| `lat` | `latitude` | `float` |
+| `lon` | `longitude` | `float` |
 
 ### `PartOfDay` (enum — `src/Enums`, namespace `OpenWeatherMap\Enums`)
 String-backed enum:
@@ -137,9 +137,9 @@ Configs to create at the project root:
 ## Testing (Pest)
 
 - **Fixture:** the provided sample response stored verbatim at `tests/Fixtures/forecast.json`.
-- **Integration test:** decode fixture → `ForecastResponse::fromArray()` → assert `cnt === 40`, `count(list) === 40`, `city->name === 'Teltow'`, `city->coord->lat === 52.4124`, and `sunrise`/`sunset` are `DateTimeImmutable`.
+- **Integration test:** decode fixture → `ForecastResponse::fromArray()` → assert `count === 40`, `count(list) === 40`, `city->name === 'Teltow'`, `city->coordinates->latitude === 52.4124`, and `sunrise`/`sunset` are `DateTimeImmutable`.
 - **Nullable coverage:** item 0 (clear sky) has `rain === null`; the first `light rain` item has `rain->threeHour === 0.48`.
-- **Enrichment coverage:** `sys->pod` resolves to `PartOfDay::Day` / `PartOfDay::Night`; `dt` is a `DateTimeImmutable` equal to the expected UTC instant.
+- **Enrichment coverage:** `sys->partOfDay` resolves to `PartOfDay::Day` / `PartOfDay::Night`; `dateTime` is a `DateTimeImmutable` equal to the expected UTC instant.
 - **Unit tests per DTO:** `fromArray()` tests for `Wind` (with and without `gust`), `MainWeather` (with and without optional fields), `Weather`, `Coordinates`, and the `PartOfDay` enum.
 
 ## Out of scope

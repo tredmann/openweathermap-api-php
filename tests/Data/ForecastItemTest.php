@@ -39,19 +39,19 @@ function sampleItem(): array
 it('hydrates a forecast item without rain', function () {
     $item = ForecastItem::fromArray(sampleItem());
 
-    expect($item->dt)->toBeInstanceOf(DateTimeImmutable::class)
-        ->and($item->dt->getTimestamp())->toBe(1784386800)
-        ->and($item->dt->getTimezone()->getName())->toBe('UTC')
+    expect($item->dateTime)->toBeInstanceOf(DateTimeImmutable::class)
+        ->and($item->dateTime->getTimestamp())->toBe(1784386800)
+        ->and($item->dateTime->getTimezone()->getName())->toBe('UTC')
         ->and($item->main)->toBeInstanceOf(MainWeather::class)
         ->and($item->weather)->toHaveCount(1)
         ->and($item->weather[0])->toBeInstanceOf(Weather::class)
         ->and($item->clouds)->toBeInstanceOf(Clouds::class)
         ->and($item->wind)->toBeInstanceOf(Wind::class)
         ->and($item->visibility)->toBe(10000)
-        ->and($item->pop)->toBe(0.0)
+        ->and($item->probabilityOfPrecipitation)->toBe(0.0)
         ->and($item->sys)->toBeInstanceOf(Sys::class)
-        ->and($item->sys->pod)->toBe(PartOfDay::Day)
-        ->and($item->dtTxt)->toBe('2026-07-18 15:00:00')
+        ->and($item->sys->partOfDay)->toBe(PartOfDay::Day)
+        ->and($item->dateTimeText)->toBe('2026-07-18 15:00:00')
         ->and($item->rain)->toBeNull();
 });
 
