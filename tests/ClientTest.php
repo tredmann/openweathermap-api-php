@@ -3,12 +3,16 @@
 declare(strict_types=1);
 
 use OpenWeatherMap\Client;
+use OpenWeatherMap\Data\AirPollutionItem;
+use OpenWeatherMap\Data\AirPollutionResponse;
 use OpenWeatherMap\Data\CurrentWeatherResponse;
 use OpenWeatherMap\Data\ForecastResponse;
 use OpenWeatherMap\Data\GeoLocation;
 use OpenWeatherMap\Data\ZipLocation;
+use OpenWeatherMap\Http\Requests\CurrentAirPollutionRequest;
 use OpenWeatherMap\Http\Requests\CurrentWeatherRequest;
 use OpenWeatherMap\Http\Requests\DirectGeocodingRequest;
+use OpenWeatherMap\Http\Requests\ForecastAirPollutionRequest;
 use OpenWeatherMap\Http\Requests\ForecastRequest;
 use OpenWeatherMap\Http\Requests\ReverseGeocodingRequest;
 use OpenWeatherMap\Http\Requests\ZipGeocodingRequest;
@@ -136,4 +140,65 @@ it('returns null when the API rejects a current-weather call', function () {
     ]));
 
     expect($client->currentWeather(52.4124, 13.2731))->toBeNull();
+});
+
+it('returns a single AirPollutionItem on a successful current air-pollution call', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        CurrentAirPollutionRequest::class => MockResponse::make(loadFixture('air-pollution.json'), 200),
+    ]));
+
+    $pollution = $client->currentAirPollution(52.4124, 13.2731);
+
+    if (! $pollution instanceof AirPollutionItem) {
+        throw new RuntimeException('Expected a hydrated AirPollutionItem.');
+    }
+
+    expect($pollution)->toBeInstanceOf(AirPollutionItem::class)
+        ->and($pollution->airQualityIndex->value)->toBe(2)
+        ->and($pollution->components->ozone)->toBe(68.66);
+});
+
+it('returns null when the API rejects a current air-pollution call', function () {
+    $client = new Client('bad-key');
+    $client->connector->withMockClient(new MockClient([
+        CurrentAirPollutionRequest::class => MockResponse::make(loadFixture('forecast-401.json'), 401),
+    ]));
+
+    expect($client->currentAirPollution(52.4124, 13.2731))->toBeNull();
+});
+
+it('returns null when a successful current air-pollution call has an empty reading list', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        CurrentAirPollutionRequest::class => MockResponse::make(loadFixture('air-pollution-empty.json'), 200),
+    ]));
+
+    expect($client->currentAirPollution(52.4124, 13.2731))->toBeNull();
+});
+
+it('returns a hydrated AirPollutionResponse on a successful forecast air-pollution call', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        ForecastAirPollutionRequest::class => MockResponse::make(loadFixture('air-pollution-forecast.json'), 200),
+    ]));
+
+    $forecast = $client->forecastAirPollution(52.4124, 13.2731);
+
+    if (! $forecast instanceof AirPollutionResponse) {
+        throw new RuntimeException('Expected a hydrated AirPollutionResponse.');
+    }
+
+    expect($forecast)->toBeInstanceOf(AirPollutionResponse::class)
+        ->and($forecast->list)->toHaveCount(2)
+        ->and($forecast->coordinates->latitude)->toBe(52.4124);
+});
+
+it('returns null when the API rejects a forecast air-pollution call', function () {
+    $client = new Client('bad-key');
+    $client->connector->withMockClient(new MockClient([
+        ForecastAirPollutionRequest::class => MockResponse::make(loadFixture('forecast-401.json'), 401),
+    ]));
+
+    expect($client->forecastAirPollution(52.4124, 13.2731))->toBeNull();
 });

@@ -81,6 +81,8 @@ default and an `isset()` guard in the factory; core fields are required.
 - A rain/snow block's single key (`1h`/`3h`) becomes the
   `OpenWeatherMap\Enums\AccumulationPeriod` enum (`from()` — throws on an
   unexpected key), and its value becomes `volume` (mm).
+- `main.aqi` becomes the `OpenWeatherMap\Enums\AirQualityIndex` enum (`from()` —
+  intentionally throws on a value outside 1–5).
 - `dt_txt` stays a plain `string` (`dateTimeText`).
 - Everything else stays a scalar. No value objects for temperature/wind/etc.
 
@@ -108,6 +110,8 @@ parameter — default Kelvin, metric = °C, imperial = °F for temperatures):
 | `rain.volume`, `snow.volume` | mm over the accumulation window (`accumulationPeriod`) |
 | `probabilityOfPrecipitation` | 0..1 |
 | `temperatureKf`, `message`, `statusCode` | OpenWeatherMap internal fields |
+| `co`, `no`, `no2`, `o3`, `so2`, `pm2_5`, `pm10`, `nh3` (pollutant concentrations) | µg/m³ |
+| `airQualityIndex` | index 1 (Good) – 5 (Very Poor) |
 
 ## Attribute naming — full names, no abbreviations
 
@@ -125,6 +129,10 @@ renames (JSON key → property):
 | `temp_min` | `temperatureMin` | | `pod` | `partOfDay` |
 | `temp_max` | `temperatureMax` | | `coord` | `coordinates` |
 | `grnd_level` | `groundLevel` | | `temp_kf` | `temperatureKf` |
+| `co` | `carbonMonoxide` | | `so2` | `sulphurDioxide` |
+| `no` | `nitrogenMonoxide` | | `pm2_5` | `fineParticulateMatter` |
+| `no2` | `nitrogenDioxide` | | `pm10` | `coarseParticulateMatter` |
+| `o3` | `ozone` | | `nh3` | `ammonia` |
 
 Style: noun-first for min/max (`temperatureMin`, not `minTemperature`). Names
 already full words are kept as-is (`seaLevel`, `dewPoint`, `feelsLike`,
