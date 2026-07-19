@@ -19,9 +19,9 @@ The OpenWeatherMap API is large; this library grows to cover its free endpoints 
 | Endpoint | Status |
 |---|---|
 | 5-day / 3-hour forecast | ✅ Implemented |
+| Geocoding (direct / reverse / zip) | ✅ Implemented |
 | Current weather | 🚧 Planned |
 | Air pollution | 🚧 Planned |
-| Geocoding (direct / reverse) | 🚧 Planned |
 
 ## Requirements
 
@@ -117,6 +117,44 @@ $client->forecast(52.4124, 13.2731, Units::Metric, Language::English, count: 8);
 
 Unix timestamps are enriched to `DateTimeImmutable` (UTC), and `sys.pod` becomes a `PartOfDay` enum. The full, documented DTO tree lives in [`src/Data`](src/Data) and [`src/Enums`](src/Enums).
 
+## Geocoding
+
+Translate place names ⇄ coordinates with the [Geocoding API](https://openweathermap.org/api/geocoding-api). Three methods cover the three endpoints:
+
+```php
+// Direct — resolve a place name to coordinates. Returns a list<GeoLocation> (0–5 matches).
+$matches = $client->geocode('London,GB', limit: 5);
+
+echo $matches[0]->latitude;         // 51.5085
+echo $matches[0]->longitude;        // -0.1257
+echo $matches[0]->country;          // "GB"
+echo $matches[0]->state;            // "England" (or null where not applicable)
+echo $matches[0]->localNames['fr']; // "Londres"
+
+// Reverse — resolve coordinates to place names. Also a list<GeoLocation>.
+$places = $client->reverseGeocode(51.5098, -0.1180);
+
+echo $places[0]->name;              // "London"
+
+// Zip — resolve a postal code. Returns a single ZipLocation (or null).
+$zip = $client->geocodeZip('90210,US');
+
+echo $zip->name;                    // "Beverly Hills"
+echo $zip->latitude;               // 34.0901
+```
+
+The query strings follow OpenWeatherMap's format: `geocode()` takes `"city name,state code,country code"` (state code is US-only), and `geocodeZip()` takes `"postal code,country code"` — both using ISO 3166 country codes.
+
+### What you get back
+
+`geocode()` and `reverseGeocode()` return a `list<GeoLocation>`:
+
+- `name` (string), `latitude` / `longitude` (float), `country` (ISO 3166 code)
+- `state` (`?string`, present where applicable)
+- `localNames` — `array<string, string>` of localised names keyed by language code (empty when the API omits it)
+
+`geocodeZip()` returns a single `ZipLocation`: `zip`, `name`, `latitude`, `longitude`, `country`.
+
 ## Error handling
 
 The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()` returns `null`:
@@ -129,7 +167,9 @@ if ($forecast === null) {
 }
 ```
 
-To inspect *why* a call failed, send the request through the underlying connector and read the raw Saloon response:
+The geocoding methods follow the same no-throw rule: `geocode()` and `reverseGeocode()` return an empty list (`[]`) on a failed request or when nothing matches, and `geocodeZip()` returns `null`.
+
+To inspect *why* a call failed — or to tell "no match" apart from an HTTP error on the array methods — send the request through the underlying connector and read the raw Saloon response:
 
 ```php
 use OpenWeatherMap\Http\Requests\ForecastRequest;
