@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace OpenWeatherMap;
 
+use OpenWeatherMap\Data\AirPollutionItem;
+use OpenWeatherMap\Data\AirPollutionResponse;
 use OpenWeatherMap\Data\CurrentWeatherResponse;
 use OpenWeatherMap\Data\ForecastResponse;
 use OpenWeatherMap\Data\GeoLocation;
@@ -11,8 +13,10 @@ use OpenWeatherMap\Data\ZipLocation;
 use OpenWeatherMap\Enums\Language;
 use OpenWeatherMap\Enums\Units;
 use OpenWeatherMap\Http\OpenWeatherMapConnector;
+use OpenWeatherMap\Http\Requests\CurrentAirPollutionRequest;
 use OpenWeatherMap\Http\Requests\CurrentWeatherRequest;
 use OpenWeatherMap\Http\Requests\DirectGeocodingRequest;
+use OpenWeatherMap\Http\Requests\ForecastAirPollutionRequest;
 use OpenWeatherMap\Http\Requests\ForecastRequest;
 use OpenWeatherMap\Http\Requests\ReverseGeocodingRequest;
 use OpenWeatherMap\Http\Requests\ZipGeocodingRequest;
@@ -72,6 +76,38 @@ final readonly class Client
             ->dto();
 
         return $dto instanceof CurrentWeatherResponse ? $dto : null;
+    }
+
+    /**
+     * Fetch the current air pollution for a pair of coordinates.
+     *
+     * The endpoint returns a single reading; this unwraps it to one
+     * {@see AirPollutionItem}. Returns null on any non-2xx response; use the
+     * `$connector` property to obtain the raw response when the failure reason
+     * is needed.
+     */
+    public function currentAirPollution(float $latitude, float $longitude): ?AirPollutionItem
+    {
+        $dto = $this->connector
+            ->send(new CurrentAirPollutionRequest($latitude, $longitude))
+            ->dto();
+
+        return $dto instanceof AirPollutionItem ? $dto : null;
+    }
+
+    /**
+     * Fetch the hourly air-pollution forecast for a pair of coordinates.
+     *
+     * Returns null on any non-2xx response; use the `$connector` property to
+     * obtain the raw response when the failure reason is needed.
+     */
+    public function forecastAirPollution(float $latitude, float $longitude): ?AirPollutionResponse
+    {
+        $dto = $this->connector
+            ->send(new ForecastAirPollutionRequest($latitude, $longitude))
+            ->dto();
+
+        return $dto instanceof AirPollutionResponse ? $dto : null;
     }
 
     /**
