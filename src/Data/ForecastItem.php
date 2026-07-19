@@ -24,7 +24,8 @@ final readonly class ForecastItem
      * @param Sys               $sys                         System (internal) fields such as part of day.
      * @param string            $dateTimeText                Forecast time as a UTC text string ("Y-m-d H:i:s").
      * @param int|null          $visibility                  Average visibility in metres (max 10000), when reported.
-     * @param Rain|null         $rain                        Rain volume, present only when precipitation is forecast.
+     * @param Rain|null         $rain                        Rain volume, present only when rainfall is forecast.
+     * @param Snow|null         $snow                        Snow volume, present only when snowfall is forecast.
      */
     public function __construct(
         public DateTimeImmutable $dateTime,
@@ -37,6 +38,7 @@ final readonly class ForecastItem
         public string $dateTimeText,
         public ?int $visibility = null,
         public ?Rain $rain = null,
+        public ?Snow $snow = null,
     ) {
     }
 
@@ -71,6 +73,7 @@ final readonly class ForecastItem
             dateTimeText: (string) $data['dt_txt'],
             visibility: isset($data['visibility']) ? (int) $data['visibility'] : null,
             rain: self::rain($data),
+            snow: self::snow($data),
         );
     }
 
@@ -87,5 +90,20 @@ final readonly class ForecastItem
         $rain = $data['rain'];
 
         return Rain::fromArray($rain);
+    }
+
+    /**
+     * @param array<string, mixed> $data
+     */
+    private static function snow(array $data): ?Snow
+    {
+        if (! isset($data['snow'])) {
+            return null;
+        }
+
+        /** @var array<string, mixed> $snow */
+        $snow = $data['snow'];
+
+        return Snow::fromArray($snow);
     }
 }

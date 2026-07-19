@@ -39,7 +39,15 @@ final readonly class GeoLocation
         if (isset($data['local_names'])) {
             /** @var array<string, mixed> $rawLocalNames */
             $rawLocalNames = $data['local_names'];
-            $localNames = array_map(strval(...), $rawLocalNames);
+
+            // `local_names` is a flat map of language code → name, but also
+            // carries string extras like `ascii`/`feature_name`. Keep only the
+            // string values so a future nested shape can't coerce to "Array".
+            foreach ($rawLocalNames as $code => $value) {
+                if (is_string($value)) {
+                    $localNames[(string) $code] = $value;
+                }
+            }
         }
 
         return new self(
