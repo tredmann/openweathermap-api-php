@@ -21,7 +21,7 @@ The OpenWeatherMap API is large; this library grows to cover its free endpoints 
 | 5-day / 3-hour forecast | ✅ Implemented |
 | Geocoding (direct / reverse / zip) | ✅ Implemented |
 | Current weather | ✅ Implemented |
-| Air pollution | 🚧 Planned |
+| Air pollution (current / forecast) | ✅ Implemented |
 
 ## Requirements
 
@@ -184,9 +184,45 @@ The query strings follow OpenWeatherMap's format: `geocode()` takes `"city name,
 
 `geocodeZip()` returns a single `ZipLocation`: `zip`, `name`, `latitude`, `longitude`, `country`.
 
+## Air pollution
+
+Fetch air quality for a pair of coordinates with the [Air Pollution API](https://openweathermap.org/api/air-pollution). Unlike the weather endpoints, these take **no** `Units` or `Language` arguments — concentrations are always in µg/m³.
+
+```php
+// Current air pollution. Returns a single AirPollutionItem (or null).
+$air = $client->currentAirPollution(52.4124, 13.2731);
+
+echo $air->airQualityIndex->name;          // "Fair"  (an AirQualityIndex enum, Good…VeryPoor)
+echo $air->airQualityIndex->value;         // 2       (the 1–5 index)
+echo $air->components->ozone;              // 68.66   (µg/m³, a float)
+echo $air->components->fineParticulateMatter; // 0.5  (PM2.5, µg/m³)
+echo $air->dateTime->format('c');          // measurement time (DateTimeImmutable, UTC)
+
+// Hourly forecast. Returns an AirPollutionResponse whose list holds many readings (or null).
+$forecast = $client->forecastAirPollution(52.4124, 13.2731);
+
+foreach ($forecast->list as $item) {
+    echo $item->airQualityIndex->name, ' @ ', $item->dateTime->format('c'), "\n";
+}
+```
+
+Look place names up first with `geocode()` (see above) if you only have a city name rather than coordinates.
+
+### What you get back
+
+`currentAirPollution()` returns a single `AirPollutionItem`; `forecastAirPollution()` returns an `AirPollutionResponse`:
+
+- `coordinates` — `Coordinates` (`latitude`, `longitude`)
+- `list` — a list of `AirPollutionItem`, one per hour, each with:
+  - `airQualityIndex` — an `AirQualityIndex` enum (`Good` = 1, `Fair` = 2, `Moderate` = 3, `Poor` = 4, `VeryPoor` = 5)
+  - `components` — `AirComponents`, eight pollutant concentrations in µg/m³: `carbonMonoxide`, `nitrogenMonoxide`, `nitrogenDioxide`, `ozone`, `sulphurDioxide`, `fineParticulateMatter` (PM2.5), `coarseParticulateMatter` (PM10), `ammonia`
+  - `dateTime` (`DateTimeImmutable`, UTC)
+
+`currentAirPollution()` hands you the single reading directly — the same `AirPollutionItem` you would otherwise read from `list[0]`.
+
 ## Error handling
 
-The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()` and `currentWeather()` return `null`, so guard the result before dereferencing it:
+The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()`, `currentWeather()`, `currentAirPollution()` and `forecastAirPollution()` return `null`, so guard the result before dereferencing it:
 
 ```php
 $forecast = $client->forecast(52.4124, 13.2731);
