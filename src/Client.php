@@ -5,10 +5,15 @@ declare(strict_types=1);
 namespace OpenWeatherMap;
 
 use OpenWeatherMap\Data\ForecastResponse;
+use OpenWeatherMap\Data\GeoLocation;
+use OpenWeatherMap\Data\ZipLocation;
 use OpenWeatherMap\Enums\Language;
 use OpenWeatherMap\Enums\Units;
 use OpenWeatherMap\Http\OpenWeatherMapConnector;
+use OpenWeatherMap\Http\Requests\DirectGeocodingRequest;
 use OpenWeatherMap\Http\Requests\ForecastRequest;
+use OpenWeatherMap\Http\Requests\ReverseGeocodingRequest;
+use OpenWeatherMap\Http\Requests\ZipGeocodingRequest;
 
 /**
  * Thin entry point to the OpenWeatherMap API.
@@ -46,5 +51,55 @@ final readonly class Client
             ->dto();
 
         return $dto instanceof ForecastResponse ? $dto : null;
+    }
+
+    /**
+     * Look up coordinates for a place-name query (direct geocoding).
+     *
+     * Returns an empty list on any non-2xx response or when nothing matches;
+     * use the `$connector` property to inspect the raw response when needed.
+     *
+     * @return list<GeoLocation>
+     */
+    public function geocode(string $query, ?int $limit = null): array
+    {
+        /** @var list<GeoLocation> $dto */
+        $dto = $this->connector
+            ->send(new DirectGeocodingRequest($query, $limit))
+            ->dto();
+
+        return $dto;
+    }
+
+    /**
+     * Look up place names for a pair of coordinates (reverse geocoding).
+     *
+     * Returns an empty list on any non-2xx response or when nothing matches.
+     *
+     * @return list<GeoLocation>
+     */
+    public function reverseGeocode(float $latitude, float $longitude, ?int $limit = null): array
+    {
+        /** @var list<GeoLocation> $dto */
+        $dto = $this->connector
+            ->send(new ReverseGeocodingRequest($latitude, $longitude, $limit))
+            ->dto();
+
+        return $dto;
+    }
+
+    /**
+     * Look up the location for a postal code (zip geocoding).
+     *
+     * Returns null on any non-2xx response; use the `$connector` property to
+     * obtain the raw response when the failure reason is needed.
+     */
+    public function geocodeZip(string $zip): ?ZipLocation
+    {
+        $dto = $this->connector
+            ->send(new ZipGeocodingRequest($zip))
+            ->dto();
+
+        return $dto instanceof ZipLocation ? $dto : null;
     }
 }

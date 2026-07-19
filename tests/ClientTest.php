@@ -4,7 +4,12 @@ declare(strict_types=1);
 
 use OpenWeatherMap\Client;
 use OpenWeatherMap\Data\ForecastResponse;
+use OpenWeatherMap\Data\GeoLocation;
+use OpenWeatherMap\Data\ZipLocation;
+use OpenWeatherMap\Http\Requests\DirectGeocodingRequest;
 use OpenWeatherMap\Http\Requests\ForecastRequest;
+use OpenWeatherMap\Http\Requests\ReverseGeocodingRequest;
+use OpenWeatherMap\Http\Requests\ZipGeocodingRequest;
 use Saloon\Http\Faking\MockClient;
 use Saloon\Http\Faking\MockResponse;
 
@@ -32,4 +37,66 @@ it('returns null when the API rejects the call', function () {
     ]));
 
     expect($client->forecast(52.4124, 13.2731))->toBeNull();
+});
+
+it('returns a list of GeoLocation on a successful direct geocode', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        DirectGeocodingRequest::class => MockResponse::make(loadFixture('geocoding-direct.json'), 200),
+    ]));
+
+    $matches = $client->geocode('London', 5);
+
+    expect($matches)->toHaveCount(2)
+        ->and($matches[0])->toBeInstanceOf(GeoLocation::class)
+        ->and($matches[0]->name)->toBe('London')
+        ->and($matches[0]->country)->toBe('GB')
+        ->and($matches[0]->localNames)->toBe(['en' => 'London', 'fr' => 'Londres'])
+        ->and($matches[0]->state)->toBe('England')
+        ->and($matches[1]->state)->toBeNull();
+});
+
+it('returns an empty list when the API rejects a direct geocode', function () {
+    $client = new Client('bad-key');
+    $client->connector->withMockClient(new MockClient([
+        DirectGeocodingRequest::class => MockResponse::make([], 401),
+    ]));
+
+    expect($client->geocode('London'))->toBe([]);
+});
+
+it('returns a list of GeoLocation on a successful reverse geocode', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        ReverseGeocodingRequest::class => MockResponse::make(loadFixture('geocoding-reverse.json'), 200),
+    ]));
+
+    $matches = $client->reverseGeocode(51.5098, -0.1180);
+
+    expect($matches)->toHaveCount(1)
+        ->and($matches[0])->toBeInstanceOf(GeoLocation::class)
+        ->and($matches[0]->name)->toBe('London')
+        ->and($matches[0]->latitude)->toBe(51.5098);
+});
+
+it('returns a ZipLocation on a successful zip geocode', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        ZipGeocodingRequest::class => MockResponse::make(loadFixture('geocoding-zip.json'), 200),
+    ]));
+
+    $zip = $client->geocodeZip('90210,US');
+
+    expect($zip)->toBeInstanceOf(ZipLocation::class)
+        ->and($zip?->name)->toBe('Beverly Hills')
+        ->and($zip?->country)->toBe('US');
+});
+
+it('returns null when the API rejects a zip geocode', function () {
+    $client = new Client('bad-key');
+    $client->connector->withMockClient(new MockClient([
+        ZipGeocodingRequest::class => MockResponse::make([], 404),
+    ]));
+
+    expect($client->geocodeZip('00000,XX'))->toBeNull();
 });
