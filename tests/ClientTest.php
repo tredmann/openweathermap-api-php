@@ -168,6 +168,15 @@ it('returns null when the API rejects a current air-pollution call', function ()
     expect($client->currentAirPollution(52.4124, 13.2731))->toBeNull();
 });
 
+it('returns null when a successful current air-pollution call has an empty reading list', function () {
+    $client = new Client('test-key');
+    $client->connector->withMockClient(new MockClient([
+        CurrentAirPollutionRequest::class => MockResponse::make(loadFixture('air-pollution-empty.json'), 200),
+    ]));
+
+    expect($client->currentAirPollution(52.4124, 13.2731))->toBeNull();
+});
+
 it('returns a hydrated AirPollutionResponse on a successful forecast air-pollution call', function () {
     $client = new Client('test-key');
     $client->connector->withMockClient(new MockClient([

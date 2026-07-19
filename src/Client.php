@@ -82,9 +82,9 @@ final readonly class Client
      * Fetch the current air pollution for a pair of coordinates.
      *
      * The endpoint returns a single reading; this unwraps it to one
-     * {@see AirPollutionItem}. Returns null on any non-2xx response; use the
-     * `$connector` property to obtain the raw response when the failure reason
-     * is needed.
+     * {@see AirPollutionItem}. Returns null on any non-2xx response, or when
+     * the reading list is empty; use the `$connector` property to obtain the
+     * raw response when the failure reason is needed.
      */
     public function currentAirPollution(float $latitude, float $longitude): ?AirPollutionItem
     {
