@@ -24,3 +24,14 @@ it('hydrates every entry of a multi-item forecast envelope', function () {
         ->and($response->list[1]->airQualityIndex)->toBe(AirQualityIndex::Moderate)
         ->and($response->list[1]->dateTime->getTimestamp())->toBe(1605186000);
 });
+
+it('also reads coord when the API renders it as a positional [lat, lon] array', function () {
+    $data = loadFixture('air-pollution.json');
+    $data['coord'] = [52.4124, 13.2731];
+
+    $response = AirPollutionResponse::fromArray($data);
+
+    expect($response->coordinates->latitude)->toBe(52.4124)
+        ->and($response->coordinates->longitude)->toBe(13.2731)
+        ->and($response->list)->toHaveCount(1);
+});

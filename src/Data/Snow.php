@@ -14,7 +14,7 @@ use OpenWeatherMap\Enums\AccumulationPeriod;
  * carry exactly one key; if the API ever reports both `1h` and `3h`, only the
  * first is captured.
  *
- * @see https://openweathermap.org/api/current?collection=current_forecast
+ * @see https://openweathermap.org/api/forecast5?collection=current_forecast
  */
 final readonly class Snow
 {

@@ -29,14 +29,36 @@ final readonly class AirPollutionResponse
      */
     public static function fromArray(array $data): self
     {
-        /** @var array<string, mixed> $coord */
-        $coord = $data['coord'];
         /** @var list<array<string, mixed>> $list */
         $list = $data['list'];
 
         return new self(
-            coordinates: Coordinates::fromArray($coord),
+            coordinates: self::coordinates($data),
             list: array_map(AirPollutionItem::fromArray(...), $list),
         );
+    }
+
+    /**
+     * Read the `coord` block into a {@see Coordinates}.
+     *
+     * The live API returns the same `{lon, lat}` object as the weather endpoints,
+     * but the published docs render `coord` as a positional `[lat, lon]` array.
+     * Accept both so a doc/live mismatch can never silently zero the coordinates.
+     *
+     * @param array<string, mixed> $data
+     */
+    private static function coordinates(array $data): Coordinates
+    {
+        $coord = $data['coord'];
+
+        if (is_array($coord) && array_is_list($coord)) {
+            return new Coordinates(
+                latitude: (float) ($coord[0] ?? 0),
+                longitude: (float) ($coord[1] ?? 0),
+            );
+        }
+
+        /** @var array<string, mixed> $coord */
+        return Coordinates::fromArray($coord);
     }
 }

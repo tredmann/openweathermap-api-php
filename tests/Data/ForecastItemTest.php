@@ -6,6 +6,7 @@ use OpenWeatherMap\Data\Clouds;
 use OpenWeatherMap\Data\ForecastItem;
 use OpenWeatherMap\Data\MainWeather;
 use OpenWeatherMap\Data\Rain;
+use OpenWeatherMap\Data\Snow;
 use OpenWeatherMap\Data\Sys;
 use OpenWeatherMap\Data\Weather;
 use OpenWeatherMap\Data\Wind;
@@ -53,7 +54,19 @@ it('hydrates a forecast item without rain', function () {
         ->and($item->sys)->toBeInstanceOf(Sys::class)
         ->and($item->sys->partOfDay)->toBe(PartOfDay::Day)
         ->and($item->dateTimeText)->toBe('2026-07-18 15:00:00')
-        ->and($item->rain)->toBeNull();
+        ->and($item->rain)->toBeNull()
+        ->and($item->snow)->toBeNull();
+});
+
+it('hydrates a forecast item with snow', function () {
+    $data = sampleItem();
+    $data['snow'] = ['3h' => 1.37];
+
+    $item = ForecastItem::fromArray($data);
+
+    expect($item->snow)->toBeInstanceOf(Snow::class)
+        ->and($item->snow?->accumulationPeriod)->toBe(AccumulationPeriod::ThreeHour)
+        ->and($item->snow?->volume)->toBe(1.37);
 });
 
 it('hydrates a forecast item with rain', function () {

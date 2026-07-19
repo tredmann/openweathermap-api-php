@@ -15,7 +15,7 @@ namespace OpenWeatherMap\Enums;
 enum Language: string
 {
     case Afrikaans = 'af';
-    case Albanian = 'al';
+    case Albanian = 'sq';
     case Arabic = 'ar';
     case Azerbaijani = 'az';
     case Basque = 'eu';

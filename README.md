@@ -113,7 +113,7 @@ $client->forecast(52.4124, 13.2731, Units::Metric, Language::English, count: 8);
   - `main` — `MainWeather` (`temperature`, `feelsLike`, `temperatureMin`, `temperatureMax`, `pressure`, `humidity`, …)
   - `weather` — a list of `Weather` (`main`, `description`, `icon`, `id`)
   - `wind` — `Wind` (`speed`, `degrees`, `gust`)
-  - `clouds`, `rain`, `visibility`, `probabilityOfPrecipitation`, `sys`
+  - `clouds`, `rain`, `snow`, `visibility`, `probabilityOfPrecipitation`, `sys`
 
 Unix timestamps are enriched to `DateTimeImmutable` (UTC), and `sys.pod` becomes a `PartOfDay` enum. The full, documented DTO tree lives in [`src/Data`](src/Data) and [`src/Enums`](src/Enums).
 
