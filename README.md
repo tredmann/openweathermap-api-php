@@ -186,7 +186,7 @@ The query strings follow OpenWeatherMap's format: `geocode()` takes `"city name,
 
 ## Error handling
 
-The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()` returns `null`:
+The client does not throw on API errors. When a request fails (invalid key, rate limit, …), `forecast()` and `currentWeather()` return `null`, so guard the result before dereferencing it:
 
 ```php
 $forecast = $client->forecast(52.4124, 13.2731);
